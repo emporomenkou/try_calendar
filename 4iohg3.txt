@@ -1,0 +1,70 @@
+import sys
+from PySide6.QtWidgets import QApplication, QMainWindow
+# Импортируем сгенерированный класс (замените main_clean на имя вашего файла без .py)
+from main_clean import Ui_MainWindow
+
+
+class CalendarApp(QMainWindow):
+    def __init__(self):
+        super().__init__()
+
+        # 1. Создаем экземпляр интерфейса и разворачиваем его в текущем окне (self)
+        self.ui = Ui_MainWindow()
+        self.ui.setupUi(self)
+
+        # 2. Подключаем внешний файл стилей QSS (если он есть)
+        self.load_styles("style.qss")
+
+        # 3. Обращаемся к любым виджетам через self.ui.<имя_из_дизайнера>
+        self.ui.date.setText("Декабрь 2026")
+        self.ui.prevBtn.clicked.connect(self.prev_month)
+        self.ui.nextBtn.clicked.connect(self.next_month)
+
+        # 4. Собираем все 35 кнопок дней в правильном порядке (слева направо, сверху вниз)
+        self.day_buttons = [
+            # Строка 1
+            self.ui.pushButton, self.ui.pushButton_2, self.ui.pushButton_3,
+            self.ui.pushButton_4, self.ui.pushButton_5, self.ui.pushButton_6, self.ui.pushButton_7,
+            # Строка 2
+            self.ui.pushButton_12, self.ui.pushButton_11, self.ui.pushButton_9,
+            self.ui.pushButton_13, self.ui.pushButton_15, self.ui.pushButton_14, self.ui.pushButton_10,
+            # Строка 3
+            self.ui.pushButton_22, self.ui.pushButton_20, self.ui.pushButton_23,
+            self.ui.pushButton_21, self.ui.pushButton_19, self.ui.pushButton_16, self.ui.pushButton_17,
+            # Строка 4
+            self.ui.pushButton_26, self.ui.pushButton_30, self.ui.pushButton_24,
+            self.ui.pushButton_28, self.ui.pushButton_29, self.ui.pushButton_25, self.ui.pushButton_31,
+            # Строка 5
+            self.ui.pushButton_35, self.ui.pushButton_36, self.ui.pushButton_33,
+            self.ui.pushButton_39, self.ui.pushButton_38, self.ui.pushButton_34, self.ui.pushButton_32,
+        ]
+
+        # Пример: расставляем числа и привязываем клики ко всем 35 кнопкам сразу
+        for index, btn in enumerate(self.day_buttons, start=1):
+            btn.setText(str(index) if index <= 31 else "")
+            btn.clicked.connect(lambda checked, b=btn: self.on_day_clicked(b))
+
+    def load_styles(self, filename):
+        try:
+            with open(filename, "r", encoding="utf-8") as file:
+                self.setStyleSheet(file.read())
+        except FileNotFoundError:
+            pass
+
+    def prev_month(self):
+        print("Нажата кнопка: Предыдущий месяц")
+
+    def next_month(self):
+        print("Нажата кнопка: Следующий месяц")
+
+    def on_day_clicked(self, button):
+        day_text = button.text()
+        if day_text:
+            self.ui.lineEdit.setPlaceholderText(f"Заметка на {day_text} число...")
+
+
+if __name__ == "__main__":
+    app = QApplication(sys.argv)
+    window = CalendarApp()
+    window.show()
+    sys.exit(app.exec())
