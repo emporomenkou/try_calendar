@@ -15,8 +15,7 @@ class Calendarr(QMainWindow):
             row = self.ui.verticalLayout.itemAt(row_idx).layout()
             self.day_buttons.extend(row.itemAt(j).widget() for j in range(row.count()))
         print(self.day_buttons)
-        
-        
+
 app = QApplication(sys.argv)
 
 # Подключаем вынесенные стили
